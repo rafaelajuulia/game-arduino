@@ -46,4 +46,4 @@ Comer as maçãs (LEDs que aparecem em posições aleatórias) para crescer sem 
 - [Rayanne Marília]
 - [Eshiley Letícia]
 - [Davy Lucas]
-- [Jean Witor]
+- [Jean Withor]
