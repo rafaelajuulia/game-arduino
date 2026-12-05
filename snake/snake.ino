@@ -61,9 +61,9 @@ void reset() {
 }
 
 void removeFirst() {
-  for (j = 1; j < snake.len ; j++) {
-    snake.body[j-1][0] = snake.body [j][0];
-    snake.body[j-1][1] = snake.body [j][1];
+  for (j = 1; j < snake.len; j++) {
+    snake.body[j - 1][0] = snake.body[j][0];
+    snake.body[j - 1][1] = snake.body[j][1];
   }
 }
 
@@ -73,7 +73,7 @@ void Update() {
   lastDir[0] = snake.dir[0];
   lastDir[1] = snake.dir[1];
 
- 
+
   int newHead[2] = {
     snake.head[0] + snake.dir[0],
     snake.head[1] + snake.dir[1]
@@ -94,7 +94,7 @@ void Update() {
     if (snake.body[j][0] == newHead[0] && snake.body[j][1] == newHead[1]) {
       // Pause the game for 1 sec then Reset it
       delay(1000);
-      snake = { { 1, 5 }, { { 0, 5 }, { 1, 5 } }, 2, { 1, 0 } }; 
+      snake = { { 1, 5 }, { { 0, 5 }, { 1, 5 } }, 2, { 1, 0 } };
 
       lastDir[0] = 1;
       lastDir[1] = 0;
@@ -126,27 +126,49 @@ void Update() {
   snake.head[1] = newHead[1];
 
 
-for (j = 0; j < snake.len; j++) {
-  pic[snake.body[j][0]] |= 128 >> snake.body[j][1];
-}
+  for (j = 0; j < snake.len; j++) {
+    pic[snake.body[j][0]] |= 128 >> snake.body[j][1];
+  }
 
-pic[apple.rPos] |= 128 >> apple.cPos;
-
+  pic[apple.rPos] |= 128 >> apple.cPos;
 }
 
 void Render() {
   for (i = 0; i < 8; i++) {
     lc.setRow(0, i, pic[i]);
-
   }
 }
 
+void lerSerial() {
+  while (Serial.available() > 0) {
+    char c = toupper(Serial.read());
+    Serial.println(c);
+    // Evita inverter 180 graus diretamente em relação ao último movimento aplicado
+    if (c == 'W' && lastDir[0] != 1) {
+      snake.dir[0] = -1;
+      snake.dir[1] = 0;
+    }  // Cima (linha - 1)
+    if (c == 'S' && lastDir[0] != -1) {
+      snake.dir[0] = 1;
+      snake.dir[1] = 0;
+    }  // Baixo (linha + 1)
+    if (c == 'A' && lastDir[1] != 1) {
+      snake.dir[0] = 0;
+      snake.dir[1] = -1;
+    }  // Esquerda (coluna - 1)
+    if (c == 'D' && lastDir[1] != -1) {
+      snake.dir[0] = 0;
+      snake.dir[1] = 1;
+    }  // Direita (coluna + 1)
+  }
+}
 
+void loop() {
+  lerSerial();
 
-
-
-
-
-
-
-
+  if (millis() - timer >= 1000.0 / updateRate) {
+    Update();
+    Render();
+    timer = millis();
+  }
+}
